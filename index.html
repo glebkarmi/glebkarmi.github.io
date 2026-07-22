@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dr. Gleb Karmi — Decision Validation | Run the Decision Before You Pay for It</title>
+  <meta name="description" content="Decision Validation: most consulting firms recommend a future state. We validate it before the client invests — with a simulation of the real process." />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f6f7fb;
+      --bg2: #eef1ff;
+      --ink: #16183a;
+      --ink2: #4a4e73;
+      --muted: #7b7fa3;
+      --card: #ffffff;
+      --line: #e7e9f5;
+
+      --violet: #7c5cff;
+      --violet-2: #a78bff;
+      --pink: #ff5da2;
+      --coral: #ff7a59;
+      --amber: #ffb020;
+      --lime: #23d18b;
+      --sky: #2bb8ff;
+
+      --grad-hero: linear-gradient(120deg, #7c5cff 0%, #ff5da2 55%, #ff9a3d 100%);
+      --shadow: 0 24px 60px rgba(90, 70, 220, 0.14);
+      --shadow-sm: 0 12px 30px rgba(90, 70, 220, 0.10);
+      --radius: 26px;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: "Heebo", "Segoe UI", Arial, sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(1000px 500px at 90% -10%, rgba(124,92,255,0.14), transparent 60%),
+        radial-gradient(900px 500px at 0% 5%, rgba(255,93,162,0.12), transparent 55%),
+        var(--bg);
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+    .wrap { max-width: 1200px; margin: 0 auto; padding: 0 24px; position: relative; z-index: 1; }
+
+    /* floating blobs */
+    .blob { position: fixed; border-radius: 50%; filter: blur(60px); opacity: .5; z-index: 0; pointer-events: none; }
+    .blob.b1 { width: 380px; height: 380px; background: #c9bcff; top: -120px; right: -100px; }
+    .blob.b2 { width: 320px; height: 320px; background: #ffc6de; top: 30%; left: -120px; }
+    .blob.b3 { width: 300px; height: 300px; background: #bfe9ff; bottom: -80px; right: 20%; }
+    [dir="rtl"] .blob.b1 { right: auto; left: -100px; }
+    [dir="rtl"] .blob.b2 { left: auto; right: -120px; }
+    [dir="rtl"] .blob.b3 { right: auto; left: 20%; }
+
+    /* ---------- NAV ---------- */
+    header.nav { position: sticky; top: 14px; z-index: 60; }
+    .nav-inner {
+      max-width: 1160px; margin: 0 auto; padding: 12px 16px 12px 20px;
+      background: rgba(255,255,255,0.75); backdrop-filter: blur(14px);
+      border: 1px solid var(--line); border-radius: 999px;
+      display: flex; align-items: center; justify-content: space-between; gap: 14px;
+      box-shadow: var(--shadow-sm);
+    }
+    .brand { display: flex; align-items: center; gap: 11px; font-weight: 800; }
+    .mark {
+      width: 42px; height: 42px; border-radius: 14px; display: grid; place-items: center;
+      color: #fff; font-weight: 900; font-size: 15px;
+      background: var(--grad-hero); box-shadow: 0 8px 20px rgba(124,92,255,0.4);
+    }
+    .brand small { display: block; color: var(--muted); font-weight: 500; font-size: 12.5px; }
+    .nav-links { display: flex; gap: 4px; align-items: center; }
+    .nav-links a { color: var(--ink2); text-decoration: none; font-size: 15px; font-weight: 600; padding: 9px 14px; border-radius: 999px; }
+    .nav-links a:hover { color: var(--violet); background: rgba(124,92,255,0.08); }
+    .cta-btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: var(--grad-hero); color: #fff; font-weight: 800; text-decoration: none;
+      padding: 12px 22px; border-radius: 999px; border: 0; font-size: 15px;
+      box-shadow: 0 12px 28px rgba(124,92,255,0.35);
+      transition: transform .15s ease, box-shadow .15s ease;
+      white-space: nowrap;
+    }
+    .cta-btn:hover { transform: translateY(-2px); box-shadow: 0 18px 38px rgba(124,92,255,0.5); }
+
+    /* language toggle */
+    .lang-btn {
+      display: inline-flex; align-items: center; gap: 7px; cursor: pointer;
+      font-family: inherit; font-size: 14px; font-weight: 800; color: var(--violet);
+      background: rgba(124,92,255,0.08); border: 1.5px solid transparent; border-radius: 999px;
+      padding: 9px 16px; white-space: nowrap;
+      transition: border-color .15s ease, background .15s ease;
+    }
+    .lang-btn:hover { border-color: var(--violet); background: rgba(124,92,255,0.13); }
+    .lang-btn .globe { font-size: 15px; line-height: 1; }
+
+    /* ---------- HERO ---------- */
+    .hero { padding: 70px 0 30px; text-align: center; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 9px;
+      background: #fff; border: 1px solid var(--line);
+      color: var(--violet); font-weight: 700; font-size: 15px;
+      padding: 9px 18px; border-radius: 999px; margin-bottom: 26px;
+      box-shadow: var(--shadow-sm);
+    }
+    .pill .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--lime); box-shadow: 0 0 0 4px rgba(35,209,139,0.18); }
+    h1 {
+      margin: 0 auto 22px; max-width: 16ch;
+      font-size: clamp(42px, 7vw, 88px); line-height: 0.98; letter-spacing: -2.6px; font-weight: 900;
+    }
+    h1 .grad {
+      background: var(--grad-hero); -webkit-background-clip: text; background-clip: text; color: transparent;
+    }
+    .lead { font-size: clamp(18px, 2vw, 25px); line-height: 1.55; color: var(--ink2); max-width: 800px; margin: 0 auto 32px; }
+    .lead b { color: var(--ink); }
+    .hero-cta { display: flex; flex-wrap: wrap; gap: 14px; justify-content: center; margin-bottom: 50px; }
+    .ghost-btn {
+      display: inline-flex; align-items: center; gap: 8px; color: var(--ink); text-decoration: none; font-weight: 700;
+      padding: 13px 24px; border-radius: 999px; border: 1.5px solid var(--line); background: #fff; font-size: 15px;
+    }
+    .ghost-btn:hover { border-color: var(--violet); color: var(--violet); }
+
+    .hero-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; max-width: 900px; margin: 0 auto; }
+    .stat { background: var(--card); border: 1px solid var(--line); border-radius: 22px; padding: 22px 18px; box-shadow: var(--shadow-sm); }
+    .stat b { display: block; font-size: 34px; font-weight: 900; margin-bottom: 4px;
+      background: var(--grad-hero); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    .stat span { color: var(--muted); font-size: 13.5px; line-height: 1.35; }
+
+    /* ---------- SECTION SHELL ---------- */
+    section.block { padding: 66px 0; position: relative; }
+    .head-center { text-align: center; max-width: 780px; margin: 0 auto 44px; }
+    .kicker { display: inline-block; color: var(--violet); font-weight: 800; font-size: 14px; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 14px; }
+    h2 { margin: 0 0 16px; font-size: clamp(30px, 4.4vw, 54px); line-height: 1.05; letter-spacing: -1.4px; font-weight: 900; }
+    .section-lead { font-size: clamp(17px, 1.7vw, 21px); color: var(--ink2); line-height: 1.55; margin: 0; }
+
+    /* ---------- PROBLEM ---------- */
+    .problem-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+    .leak {
+      background: var(--card); border: 1px solid var(--line); border-radius: 22px; padding: 26px 24px;
+      box-shadow: var(--shadow-sm); text-align: start;
+      border-top: 5px solid var(--c, var(--pink));
+      transition: transform .2s ease, box-shadow .2s ease;
+    }
+    .leak:hover { transform: translateY(-6px); box-shadow: var(--shadow); }
+    .leak .ico { font-size: 30px; margin-bottom: 12px; }
+    .leak h3 { margin: 0 0 8px; font-size: 20px; font-weight: 800; }
+    .leak p { margin: 0; color: var(--muted); font-size: 15px; line-height: 1.55; }
+    .leak p b { color: var(--ink2); }
+
+    .problem-punch {
+      margin-top: 34px; padding: 30px 36px; border-radius: 24px; text-align: center;
+      background: linear-gradient(160deg, #fff, #fff5f7); border: 1px solid var(--line); box-shadow: var(--shadow-sm);
+      font-size: clamp(19px, 2vw, 26px); font-weight: 800; line-height: 1.45; color: var(--ink);
+    }
+    .problem-punch .hl { color: var(--pink); }
+
+    /* ---------- BENEFITS ---------- */
+    .benefits { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
+    .benefit {
+      position: relative; overflow: hidden; text-align: start;
+      padding: 26px 24px; border-radius: 24px; background: var(--card); border: 1px solid var(--line);
+      box-shadow: var(--shadow-sm);
+      transition: transform .2s ease, box-shadow .2s ease;
+      opacity: 0; transform: translateY(24px);
+    }
+    .benefit.in { opacity: 1; transform: translateY(0); }
+    .benefit:hover { transform: translateY(-7px); box-shadow: var(--shadow); }
+    .benefit::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 5px; background: var(--c, var(--violet)); }
+    .benefit .ico {
+      width: 58px; height: 58px; border-radius: 18px; margin-bottom: 16px; display: grid; place-items: center;
+      font-size: 28px; background: var(--cbg, rgba(124,92,255,0.12));
+    }
+    .benefit h3 { margin: 0 0 8px; font-size: 21px; font-weight: 800; letter-spacing: -.3px; }
+    .benefit p { margin: 0; color: var(--muted); font-size: 15px; line-height: 1.5; }
+    .benefit p b { color: var(--ink2); }
+
+    .c-violet { --c: #7c5cff; --cbg: rgba(124,92,255,0.12); }
+    .c-amber  { --c: #ffb020; --cbg: rgba(255,176,32,0.15); }
+    .c-sky    { --c: #2bb8ff; --cbg: rgba(43,184,255,0.13); }
+    .c-lime   { --c: #23d18b; --cbg: rgba(35,209,139,0.14); }
+    .c-pink   { --c: #ff5da2; --cbg: rgba(255,93,162,0.13); }
+    .c-coral  { --c: #ff7a59; --cbg: rgba(255,122,89,0.14); }
+
+    /* ---------- WHY ---------- */
+    .why { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; align-items: stretch; }
+    .why-card { padding: 30px; border-radius: var(--radius); border: 1px solid var(--line); box-shadow: var(--shadow-sm); }
+    .why-card.bad { background: linear-gradient(160deg, #fff, #fff5f7); }
+    .why-card.good { background: linear-gradient(160deg, #fff, #f2fbf6); }
+    .why-card h3 { margin: 0 0 18px; font-size: 22px; display: flex; align-items: center; gap: 10px; }
+    .why-card.bad h3 { color: var(--pink); }
+    .why-card.good h3 { color: var(--lime); }
+    .why-card ul { list-style: none; margin: 0; padding: 0; }
+    .why-card li { display: flex; gap: 12px; align-items: flex-start; padding: 11px 0; border-bottom: 1px dashed var(--line); color: var(--ink2); font-size: 16px; line-height: 1.45; }
+    .why-card li:last-child { border-bottom: 0; }
+    .why-card li .m { flex: none; font-weight: 900; }
+    .why-card.bad li .m { color: var(--pink); }
+    .why-card.good li .m { color: var(--lime); }
+
+    /* ---------- HOW ---------- */
+    .flow { display: grid; grid-template-columns: repeat(5, 1fr); gap: 16px; }
+    .step {
+      position: relative; padding: 24px 20px; border-radius: 22px; min-height: 190px;
+      background: var(--card); border: 1px solid var(--line); box-shadow: var(--shadow-sm);
+      transition: transform .2s ease;
+    }
+    .step:hover { transform: translateY(-5px); }
+    .step .num {
+      width: 44px; height: 44px; border-radius: 14px; display: grid; place-items: center;
+      background: var(--grad-hero); color: #fff; font-weight: 900; font-size: 18px; margin-bottom: 15px;
+      box-shadow: 0 8px 18px rgba(124,92,255,0.35);
+    }
+    .step strong { display: block; font-size: 18px; margin-bottom: 8px; font-weight: 800; }
+    .step span { color: var(--muted); font-size: 14.5px; line-height: 1.45; }
+
+    /* ---------- STRIP ---------- */
+    .strip {
+      padding: 46px; border-radius: 30px; text-align: center; color: #fff;
+      background: var(--grad-hero); box-shadow: 0 30px 60px rgba(124,92,255,0.35);
+    }
+    .strip .q { font-size: clamp(22px, 2.7vw, 38px); line-height: 1.3; font-weight: 800; max-width: 900px; margin: 0 auto; }
+    .strip .q span { background: rgba(255,255,255,0.22); border-radius: 10px; padding: 0 8px; }
+
+    /* ---------- PROOF ---------- */
+    .proof {
+      padding: 40px; border-radius: 30px; background: var(--card); border: 1px solid var(--line); box-shadow: var(--shadow);
+      display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 36px; align-items: center;
+    }
+    .proof h2 { margin-bottom: 12px; }
+    .proof p { color: var(--ink2); font-size: 17px; line-height: 1.6; margin: 0 0 14px; }
+    .proof p:last-child { margin-bottom: 0; }
+    .proof-facts { display: grid; gap: 12px; }
+    .fact {
+      display: flex; gap: 14px; align-items: flex-start;
+      background: var(--bg2); border: 1px solid var(--line); border-radius: 18px; padding: 16px 18px;
+    }
+    .fact .m { flex: none; font-size: 22px; }
+    .fact div b { display: block; font-size: 16px; margin-bottom: 3px; }
+    .fact div span { color: var(--muted); font-size: 14.5px; line-height: 1.45; }
+
+    /* ---------- CASES ---------- */
+    .cases { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+    .case { background: var(--card); border: 1px solid var(--line); border-radius: 22px; padding: 24px; box-shadow: var(--shadow-sm); transition: transform .2s ease, box-shadow .2s ease; }
+    .case:hover { transform: translateY(-5px); box-shadow: var(--shadow); }
+    .case .tag { display: inline-block; font-size: 13px; font-weight: 700; color: #fff; padding: 5px 13px; border-radius: 999px; margin-bottom: 14px; background: var(--violet); }
+    .case:nth-child(2) .tag { background: var(--coral); }
+    .case:nth-child(3) .tag { background: var(--lime); }
+    .case:nth-child(4) .tag { background: var(--pink); }
+    .case:nth-child(5) .tag { background: var(--sky); }
+    .case:nth-child(6) .tag { background: var(--amber); }
+    .case h4 { margin: 0 0 8px; font-size: 20px; font-weight: 800; }
+    .case p { margin: 0; color: var(--muted); font-size: 15px; line-height: 1.5; }
+
+    /* ---------- CONTACT ---------- */
+    .contact {
+      padding: 46px; border-radius: 30px; background: var(--card); border: 1px solid var(--line); box-shadow: var(--shadow);
+      display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 36px; align-items: center;
+    }
+    .contact h2 { margin-bottom: 12px; }
+    .contact p { color: var(--ink2); font-size: 18px; line-height: 1.55; margin: 0; }
+    .link-grid { display: grid; gap: 12px; }
+    .link-item {
+      display: flex; justify-content: space-between; align-items: center; gap: 16px; text-decoration: none;
+      color: var(--ink); border: 1px solid var(--line); border-radius: 18px; padding: 16px 20px; background: var(--bg2);
+      transition: border-color .2s ease, transform .2s ease;
+    }
+    .link-item:hover { border-color: var(--violet); transform: translateX(4px); }
+    [dir="rtl"] .link-item:hover { transform: translateX(-4px); }
+    .link-item span { color: var(--muted); font-size: 15px; font-weight: 600; }
+    .link-item strong { font-size: 16px; direction: ltr; }
+
+    footer.foot { padding: 30px 0 50px; color: var(--muted); font-size: 14px; text-align: center; }
+
+    .reveal { opacity: 0; transform: translateY(26px); transition: opacity .6s ease, transform .6s ease; }
+    .reveal.in { opacity: 1; transform: translateY(0); }
+
+    @media (max-width: 1000px) {
+      .benefits { grid-template-columns: repeat(2, 1fr); }
+      .flow { grid-template-columns: repeat(2, 1fr); }
+      .cases { grid-template-columns: repeat(2, 1fr); }
+      .problem-grid { grid-template-columns: 1fr; }
+      .why { grid-template-columns: 1fr; }
+      .contact, .proof { grid-template-columns: 1fr; }
+      .hero-stats { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 640px) {
+      .nav-links a:not(.cta-btn) { display: none; }
+      .benefits, .flow, .cases, .hero-stats { grid-template-columns: 1fr; }
+      .brand small { display: none; }
+      .contact, .strip, .why-card, .proof { padding: 26px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="blob b1"></div>
+  <div class="blob b2"></div>
+  <div class="blob b3"></div>
+
+  <!-- NAV -->
+  <header class="nav">
+    <div class="nav-inner">
+      <div class="brand">
+        <div class="mark">GK</div>
+        <div data-i18n="brand"></div>
+      </div>
+      <nav class="nav-links">
+        <a href="#problem" data-i18n="nav-problem"></a>
+        <a href="#benefits" data-i18n="nav-benefits"></a>
+        <a href="#how" data-i18n="nav-how"></a>
+        <a href="#proof" data-i18n="nav-proof"></a>
+        <a href="#cases" data-i18n="nav-cases"></a>
+        <button class="lang-btn" id="langToggle" type="button" aria-label="Switch language"><span class="globe">🌐</span><span id="langToggleLabel"></span></button>
+        <a class="cta-btn" href="#contact" data-i18n="nav-cta"></a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="wrap">
+      <div class="pill"><span class="dot"></span> <span data-i18n="pill"></span></div>
+      <h1 data-i18n="h1"></h1>
+      <p class="lead" data-i18n="lead"></p>
+      <div class="hero-cta">
+        <a class="cta-btn" href="#contact" data-i18n="hero-cta1"></a>
+        <a class="ghost-btn" href="#problem" data-i18n="hero-cta2"></a>
+      </div>
+      <div class="hero-stats">
+        <div class="stat" data-i18n="stat1"></div>
+        <div class="stat" data-i18n="stat2"></div>
+        <div class="stat" data-i18n="stat3"></div>
+        <div class="stat" data-i18n="stat4"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PROBLEM -->
+  <section class="block" id="problem">
+    <div class="wrap">
+      <div class="head-center">
+        <span class="kicker" data-i18n="prob-kicker"></span>
+        <h2 data-i18n="prob-h2"></h2>
+        <p class="section-lead" data-i18n="prob-lead"></p>
+      </div>
+      <div class="problem-grid">
+        <div class="leak reveal" style="--c:#ff5da2" data-i18n="leak1"></div>
+        <div class="leak reveal" style="--c:#ffb020" data-i18n="leak2"></div>
+        <div class="leak reveal" style="--c:#7c5cff" data-i18n="leak3"></div>
+      </div>
+      <div class="problem-punch reveal" data-i18n="punch"></div>
+    </div>
+  </section>
+
+  <!-- BENEFITS -->
+  <section class="block" id="benefits">
+    <div class="wrap">
+      <div class="head-center">
+        <span class="kicker" data-i18n="ben-kicker"></span>
+        <h2 data-i18n="ben-h2"></h2>
+        <p class="section-lead" data-i18n="ben-lead"></p>
+      </div>
+      <div class="benefits">
+        <div class="benefit c-pink reveal" data-i18n="ben1"></div>
+        <div class="benefit c-coral reveal" data-i18n="ben2"></div>
+        <div class="benefit c-amber reveal" data-i18n="ben3"></div>
+        <div class="benefit c-sky reveal" data-i18n="ben4"></div>
+        <div class="benefit c-violet reveal" data-i18n="ben5"></div>
+        <div class="benefit c-lime reveal" data-i18n="ben6"></div>
+        <div class="benefit c-sky reveal" data-i18n="ben7"></div>
+        <div class="benefit c-violet reveal" data-i18n="ben8"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- WHY -->
+  <section class="block" id="why">
+    <div class="wrap">
+      <div class="head-center">
+        <span class="kicker" data-i18n="why-kicker"></span>
+        <h2 data-i18n="why-h2"></h2>
+        <p class="section-lead" data-i18n="why-lead"></p>
+      </div>
+      <div class="why reveal">
+        <div class="why-card bad" data-i18n="why-bad"></div>
+        <div class="why-card good" data-i18n="why-good"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- HOW -->
+  <section class="block" id="how">
+    <div class="wrap">
+      <div class="head-center">
+        <span class="kicker" data-i18n="how-kicker"></span>
+        <h2 data-i18n="how-h2"></h2>
+        <p class="section-lead" data-i18n="how-lead"></p>
+      </div>
+      <div class="flow">
+        <div class="step reveal" data-i18n="step1"></div>
+        <div class="step reveal" data-i18n="step2"></div>
+        <div class="step reveal" data-i18n="step3"></div>
+        <div class="step reveal" data-i18n="step4"></div>
+        <div class="step reveal" data-i18n="step5"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STRIP / SLOGAN -->
+  <section class="block" style="padding:20px 0">
+    <div class="wrap">
+      <div class="strip reveal">
+        <p class="q" data-i18n="strip"></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- PROOF -->
+  <section class="block" id="proof">
+    <div class="wrap">
+      <div class="proof reveal">
+        <div>
+          <span class="kicker" data-i18n="proof-kicker"></span>
+          <h2 data-i18n="proof-h2"></h2>
+          <p data-i18n="proof-p1"></p>
+          <p data-i18n="proof-p2"></p>
+        </div>
+        <div class="proof-facts">
+          <div class="fact" data-i18n="fact1"></div>
+          <div class="fact" data-i18n="fact2"></div>
+          <div class="fact" data-i18n="fact3"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CASES -->
+  <section class="block" id="cases">
+    <div class="wrap">
+      <div class="head-center">
+        <span class="kicker" data-i18n="cases-kicker"></span>
+        <h2 data-i18n="cases-h2"></h2>
+        <p class="section-lead" data-i18n="cases-lead"></p>
+      </div>
+      <div class="cases">
+        <div class="case reveal" data-i18n="case1"></div>
+        <div class="case reveal" data-i18n="case2"></div>
+        <div class="case reveal" data-i18n="case3"></div>
+        <div class="case reveal" data-i18n="case4"></div>
+        <div class="case reveal" data-i18n="case5"></div>
+        <div class="case reveal" data-i18n="case6"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTACT -->
+  <section class="block" id="contact">
+    <div class="wrap">
+      <div class="contact reveal">
+        <div>
+          <span class="kicker" data-i18n="contact-kicker"></span>
+          <h2 data-i18n="contact-h2"></h2>
+          <p data-i18n="contact-p"></p>
+        </div>
+        <div class="link-grid">
+          <a class="link-item" href="mailto:glebkarmi@gmail.com"><span data-i18n="lbl-email"></span><strong>glebkarmi@gmail.com</strong></a>
+          <a class="link-item" href="tel:+972526436906"><span data-i18n="lbl-phone"></span><strong>+972-52-643-6906</strong></a>
+          <a class="cta-btn" href="mailto:glebkarmi@gmail.com" style="justify-content:center;padding:16px" data-i18n="contact-cta"></a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="foot">
+    <div class="wrap" data-i18n="foot"></div>
+  </footer>
+
+  <script>
+    /* ============================================================
+       i18n — full EN / HE dictionaries. The toggle swaps lang+dir
+       on <html>, document title/description, and all [data-i18n].
+       ============================================================ */
+    const I18N = {
+      en: {
+        _title: "Dr. Gleb Karmi — Decision Validation | Run the Decision Before You Pay for It",
+        _desc: "Decision Validation: most consulting firms recommend a future state. We validate it before the client invests — with a simulation of the real process.",
+        _toggle: "עברית",
+
+        "brand": "Dr. Gleb Karmi · Decision Validation<small>Understanding your system · Simulation of the real process</small>",
+        "nav-problem": "The Problem",
+        "nav-benefits": "Where the Money Is",
+        "nav-how": "How It Works",
+        "nav-proof": "Proven in Practice",
+        "nav-cases": "Examples",
+        "nav-cta": "Book an Intro Call",
+
+        "pill": "Decision Validation · Dr. Gleb Karmi · Operational Simulation",
+        "h1": 'Run the decision <span class="grad">before</span> you pay for it',
+        "lead": "I'm <b>Dr. Gleb Karmi</b>, an operational simulation consultant. My service — <b>Decision Validation</b> — is simple to define: I study <b>your system</b> in depth, build a <b>simulation of the real process</b> — people, queues, resources, inventory, and demand — and show you, in numbers, <b>where money is being lost and where it's waiting for you</b>, before you invest a single dollar.",
+        "hero-cta1": "Let's examine your case →",
+        "hero-cta2": "The problem I solve",
+        "stat1": "<b>Validation</b><span>End-to-end service: from understanding your system to a validated quantitative recommendation</span>",
+        "stat2": "<b>$</b><span>Every deliverable translated to the bottom line: savings, throughput, service</span>",
+        "stat3": "<b>100+</b><span>Scenarios tested in the model before one decision in reality</span>",
+        "stat4": "<b>PhD</b><span>Mechanical Engineering, Technion · 15+ years of experience</span>",
+
+        "prob-kicker": "The Problem",
+        "prob-h2": "Expensive operational decisions are made by guesswork",
+        "prob-lead": "In a complex operational system — an ER, a warehouse, a production line, a call center, a branch network — management has to decide: how many workers, how many stations, how much inventory, which process. The decision costs millions, but it's made on the basis of averages, Excel, and gut feeling. And the average — misleads.",
+        "leak1": '<div class="ico">🕳️</div><h3>The bottleneck is hidden</h3><p>The system chokes in one place — but the investment goes somewhere else. <b>Money that goes out and returns nothing.</b></p>',
+        "leak2": '<div class="ico">📉</div><h3>The load is not average</h3><p>Peak hour, an unusual day, a breakdown — that\'s where the queues, cancellations, and lost customers happen. <b>A spreadsheet of averages can\'t see it.</b></p>',
+        "leak3": '<div class="ico">💸</div><h3>The mistake shows up late</h3><p>Only after the hiring, the purchase, or the reorganization do you discover it didn\'t solve the problem. <b>Reality has no Undo button.</b></p>',
+        "punch": 'The problem in one line: <span class="hl">there is no way to test the decision before you pay for it.</span><br>That is exactly why Decision Validation exists.',
+
+        "ben-kicker": "Where the Money Leaks Today",
+        "ben-h2": "One service. Eight operational problems measured in money.",
+        "ben-lead": "The simulation doesn't settle for a vague feeling that \"there's a load problem\". It measures exactly where losses are created: in time, workforce, inventory, capacity, service, and operational risk.",
+        "ben1": '<div class="ico">⏳</div><h3>Waiting times</h3><p><b>Measured in:</b> average waiting time, P95 (95th percentile), queue length, customer or patient abandonment.</p>',
+        "ben2": '<div class="ico">🚧</div><h3>Bottlenecks</h3><p><b>Measured in:</b> resource utilization, work backlog, blocking time, and throughput lost at peak load.</p>',
+        "ben3": '<div class="ico">💸</div><h3>Overtime</h3><p><b>Measured in:</b> overtime cost, load per shift, gap between plan and execution.</p>',
+        "ben4": '<div class="ico">📦</div><h3>Stockouts</h3><p><b>Measured in:</b> stockouts, lost sales, service level, product availability per branch or warehouse.</p>',
+        "ben5": '<div class="ico">🏚️</div><h3>Excess inventory</h3><p><b>Measured in:</b> trapped capital, storage space, aging stock, shrinkage and obsolescence.</p>',
+        "ben6": '<div class="ico">⚙️</div><h3>Unused capacity</h3><p><b>Measured in:</b> throughput per hour, idle time, utilization of equipment, workers, or service stations.</p>',
+        "ben7": '<div class="ico">📉</div><h3>SLA (service level agreement) breaches</h3><p><b>Measured in:</b> percentage of SLA compliance, delays, response times, and penalties.</p>',
+        "ben8": '<div class="ico">🎯</div><h3>Investment in the wrong place</h3><p><b>Measured in:</b> expected ROI (return on investment), payback period, the impact of each added resource on the business result.</p>',
+
+        "why-kicker": "Why It's Different",
+        "why-h2": "Not another report. An engineering test of the decision.",
+        "why-lead": "In complex systems the average misleads — the problem lives in variability, in queues, in dependencies between resources, and in rare events. A simulation of the real process captures exactly what Excel and slide decks miss.",
+        "why-bad": '<h3>😵‍💫 Without simulation</h3><ul><li><span class="m">✕</span> Decisions by gut feeling</li><li><span class="m">✕</span> Resources added in the wrong place</li><li><span class="m">✕</span> The problem discovered after the investment</li><li><span class="m">✕</span> The bottleneck stays hidden</li><li><span class="m">✕</span> Expensive surprises at peak hours</li></ul>',
+        "why-good": '<h3>😎 With a simulation of your process</h3><ul><li><span class="m">✓</span> Decisions by the numbers</li><li><span class="m">✓</span> Investment exactly where it pays off</li><li><span class="m">✓</span> The outcome known in advance</li><li><span class="m">✓</span> The bottleneck visible and targeted</li><li><span class="m">✓</span> Ready for every scenario</li></ul>',
+
+        "how-kicker": "How the Service Works",
+        "how-h2": "From your system to a decision — in 5 steps",
+        "how-lead": "A structured consulting process: it starts with a deep understanding of your system, and ends with a validated quantitative recommendation you can sign off on.",
+        "step1": '<div class="num">1</div><strong>Understanding your system</strong><span>I learn your process from the inside: people, resources, constraints — and the management decision on the table.</span>',
+        "step2": '<div class="num">2</div><strong>Data</strong><span>Demand, service times, capacity, constraints, and variability — from your real system.</span>',
+        "step3": '<div class="num">3</div><strong>Simulation of the real process</strong><span>A computer model in Python that behaves like your system — calibrated against your actual data.</span>',
+        "step4": '<div class="num">4</div><strong>Scenarios</strong><span>Comparing alternatives, loads, extremes, and sensitivity — hundreds of runs instead of experimenting on reality.</span>',
+        "step5": '<div class="num">5</div><strong>Decision</strong><span>A validated quantitative recommendation: what it costs, what it returns, what the risk is — and where the optimal operating point lies.</span>',
+
+        "strip": 'Most consulting firms recommend a future state. <span>We validate it before the client invests.</span>',
+
+        "proof-kicker": "Proven in Practice",
+        "proof-h2": "AMR-Sim: a simulation of a retail network",
+        "proof-p1": "A stochastic simulator modeling the operation of an entire retail network, down to the fine detail of a single purchase — including customers, loads, operating costs, revenues, and multiple scenarios.",
+        "proof-p2": "The simulation answered the question management really cares about: <b>whether, where, and under what conditions the technology investment pays for itself</b> — before an expensive rollout in the field.",
+        "fact1": '<span class="m">🧪</span><div><b>A model of a real process</b><span>A living retail system: customers, service, loads, and costs — not a theoretical exercise.</span></div>',
+        "fact2": '<span class="m">🎲</span><div><b>Full Monte-Carlo</b><span>Hundreds of randomized runs, sensitivity analysis, and extreme scenarios — results you can rely on.</span></div>',
+        "fact3": '<span class="m">💵</span><div><b>An answer in money terms</b><span>Profit, return on investment, and break-even conditions — in the language management makes decisions in.</span></div>',
+
+        "cases-kicker": "Where It Applies",
+        "cases-h2": "The same method — across entirely different industries",
+        "cases-lead": "If you have a queue, a limited resource, or uncertainty — there is money to be found in your operation too.",
+        "case1": '<span class="tag">Healthcare</span><h4>ER and operating rooms</h4><p>Shorter waiting times and pinpointing the bottleneck — physician, imaging, beds, or discharge.</p>',
+        "case2": '<span class="tag">Logistics</span><h4>Warehouses and picking</h4><p>A picking, packing, and shipping configuration that raises capacity without breaking the budget.</p>',
+        "case3": '<span class="tag">Inventory</span><h4>Stock vs. shortages</h4><p>Monte Carlo to find the optimal reorder point and stock level — less surplus, fewer lost sales.</p>',
+        "case4": '<span class="tag">Retail</span><h4>Checkouts and queues</h4><p>How many checkouts and staff per hour and day — balancing cost against customer experience.</p>',
+        "case5": '<span class="tag">Transport</span><h4>Ports, ships, and railways</h4><p>How a local delay ripples through an entire network, and what actually prevents late arrivals.</p>',
+        "case6": '<span class="tag">Service</span><h4>National call center and SLA (service level agreement)</h4><p>Balancing cost against service level with workforce scheduling and skill-based routing.</p>',
+
+        "contact-kicker": "The Next Step",
+        "contact-h2": "Pick one issue — and I'll show you the money",
+        "contact-p": "A short intro call, one operational problem, getting to know your system, and a first model. At the end of the process you get alternatives, metrics, and a clear quantitative recommendation — what it costs, and what it returns.",
+        "lbl-email": "Email",
+        "lbl-phone": "Phone · WhatsApp",
+        "contact-cta": "Schedule a call now →",
+
+        "foot": "Dr. Gleb Karmi · Decision Validation — validating operational decisions with a simulation of real processes · PhD in Mechanical Engineering, Technion"
+      },
+
+      he: {
+        _title: "ד״ר גלב קרמי — אימות החלטות | מריצים את ההחלטה לפני שמשלמים עליה",
+        _desc: "אימות החלטות: רוב חברות הייעוץ ממליצות על מצב עתידי. אנחנו מאמתים אותו לפני שהלקוח משקיע — בעזרת סימולציה של התהליך האמיתי.",
+        _toggle: "English",
+
+        "brand": "ד״ר גלב קרמי · אימות החלטות<small>הבנת מערכת הלקוח · סימולציה של תהליך אמיתי</small>",
+        "nav-problem": "הבעיה",
+        "nav-benefits": "איפה הכסף",
+        "nav-how": "איך זה עובד",
+        "nav-proof": "הוכחה מהשטח",
+        "nav-cases": "דוגמאות",
+        "nav-cta": "לשיחת היכרות",
+
+        "pill": "אימות החלטות · ד״ר גלב קרמי · סימולציה תפעולית",
+        "h1": 'מריצים את ההחלטה <span class="grad">לפני</span> שמשלמים עליה',
+        "lead": "אני <b>ד״ר גלב קרמי</b>, יועץ לסימולציה תפעולית. השירות שלי — <b>אימות החלטות</b> — פשוט להגדרה: אני לומד <b>את המערכת שלכם</b> לעומק, בונה <b>סימולציה של התהליך האמיתי</b> — אנשים, תורים, משאבים, מלאי וביקושים — ומראה לכם במספרים <b>איפה הכסף הולך לאיבוד ואיפה הוא מחכה לכם</b>, לפני שאתם משקיעים שקל.",
+        "hero-cta1": "בואו נבדוק את המקרה שלכם →",
+        "hero-cta2": "מה הבעיה שאני פותר",
+        "stat1": "<b>אימות</b><span>שירות מקצה לקצה: מהבנת המערכת ועד המלצה כמותית מאומתת</span>",
+        "stat2": "<b>₪</b><span>כל תוצר מתורגם לשורת רווח: חיסכון, תפוקה, שירות</span>",
+        "stat3": "<b>100+</b><span>תרחישים נבדקים במודל לפני החלטה אחת במציאות</span>",
+        "stat4": "<b>PhD</b><span>דוקטור להנדסת מכונות, הטכניון · 15+ שנות ניסיון</span>",
+
+        "prob-kicker": "הבעיה",
+        "prob-h2": "החלטות תפעוליות יקרות מתקבלות בניחוש",
+        "prob-lead": "במערכת תפעולית מורכבת — מיון, מחסן, קו ייצור, מוקד, רשת סניפים — ההנהלה נדרשת להחליט: כמה עובדים, כמה עמדות, כמה מלאי, איזה תהליך. ההחלטה עולה מיליונים, אבל היא מתקבלת על סמך ממוצעים, אקסל ותחושת בטן. והממוצע — מטעה.",
+        "leak1": '<div class="ico">🕳️</div><h3>צוואר הבקבוק נסתר</h3><p>המערכת נחנקת במקום אחד — אבל ההשקעה הולכת למקום אחר. <b>כסף שיוצא ולא מחזיר כלום.</b></p>',
+        "leak2": '<div class="ico">📉</div><h3>העומס לא ממוצע</h3><p>שעת שיא, יום חריג, תקלה — שם נוצרים התורים, הביטולים ואובדן הלקוחות. <b>אקסל של ממוצעים לא רואה את זה.</b></p>',
+        "leak3": '<div class="ico">💸</div><h3>הטעות מתגלה מאוחר</h3><p>רק אחרי הגיוס, הרכש או השינוי הארגוני מגלים שזה לא פתר את הבעיה. <b>במציאות אין כפתור Undo.</b></p>',
+        "punch": 'הבעיה בשורה אחת: <span class="hl">אין דרך לבדוק את ההחלטה לפני שמשלמים עליה.</span><br>בדיוק בשביל זה קיים השירות שלי — אימות החלטות.',
+
+        "ben-kicker": "איפה הכסף דולף היום",
+        "ben-h2": "שירות אחד. שמונה בעיות תפעוליות שנמדדות בכסף.",
+        "ben-lead": "הסימולציה לא מסתפקת בתחושה כללית ש״יש עומס״. היא מודדת איפה בדיוק נוצרים הפסדים: בזמן, כוח אדם, מלאי, קיבולת, שירות וסיכון תפעולי.",
+        "ben1": '<div class="ico">⏳</div><h3>זמני המתנה</h3><p><b>נמדד ב:</b> זמן המתנה ממוצע, P95 (אחוזון 95), אורך תור, נטישת לקוחות או מטופלים.</p>',
+        "ben2": '<div class="ico">🚧</div><h3>צווארי בקבוק</h3><p><b>נמדד ב:</b> ניצולת משאב, צבר עבודה, זמן חסימה ותפוקה אבודה בשעת עומס.</p>',
+        "ben3": '<div class="ico">💸</div><h3>שעות נוספות</h3><p><b>נמדד ב:</b> עלות שעות נוספות, עומס לפי משמרת, פער בין תכנון לביצוע.</p>',
+        "ben4": '<div class="ico">📦</div><h3>חוסרי מלאי</h3><p><b>נמדד ב:</b> חוסרי מלאי, מכירות אבודות, רמת שירות, זמינות מוצר לפי סניף או מחסן.</p>',
+        "ben5": '<div class="ico">🏚️</div><h3>מלאי עודף</h3><p><b>נמדד ב:</b> הון כלוא, שטח אחסון, מלאי מתיישן, פחת והתיישנות.</p>',
+        "ben6": '<div class="ico">⚙️</div><h3>קיבולת לא מנוצלת</h3><p><b>נמדד ב:</b> תפוקה לשעה, זמן בטלה, ניצולת ציוד, עובדים או עמדות שירות.</p>',
+        "ben7": '<div class="ico">📉</div><h3>פגיעה ב־SLA (הסכם רמת שירות)</h3><p><b>נמדד ב:</b> אחוז עמידה בהסכם רמת שירות, איחורים, זמני תגובה וקנסות.</p>',
+        "ben8": '<div class="ico">🎯</div><h3>השקעה במקום הלא נכון</h3><p><b>נמדד ב:</b> ROI (החזר על השקעה) צפוי, תקופת החזר, השפעת כל משאב נוסף על התוצאה העסקית.</p>',
+
+        "why-kicker": "למה זה מיוחד",
+        "why-h2": "לא עוד דו״ח. מבחן הנדסי של ההחלטה.",
+        "why-lead": "במערכות מורכבות הממוצע מטעה — הבעיה חיה בשונות, בתורים, בתלות בין משאבים ובאירועים הנדירים. סימולציה של התהליך האמיתי תופסת בדיוק את מה שאקסל ומצגת מפספסים.",
+        "why-bad": '<h3>😵‍💫 בלי סימולציה</h3><ul><li><span class="m">✕</span> מחליטים לפי תחושת בטן</li><li><span class="m">✕</span> מוסיפים משאבים במקום הלא נכון</li><li><span class="m">✕</span> מגלים את הבעיה אחרי ההשקעה</li><li><span class="m">✕</span> צוואר הבקבוק נשאר נסתר</li><li><span class="m">✕</span> הפתעות יקרות בשעת שיא</li></ul>',
+        "why-good": '<h3>😎 עם סימולציה של התהליך שלכם</h3><ul><li><span class="m">✓</span> מחליטים לפי מספרים</li><li><span class="m">✓</span> משקיעים בדיוק היכן שמשתלם</li><li><span class="m">✓</span> יודעים את התוצאה מראש</li><li><span class="m">✓</span> צוואר הבקבוק גלוי וממוקד</li><li><span class="m">✓</span> מוכנים לכל תרחיש</li></ul>',
+
+        "how-kicker": "איך השירות עובד",
+        "how-h2": "מהמערכת שלכם להחלטה — ב־5 צעדים",
+        "how-lead": "תהליך ייעוץ מובנה: מתחיל בהבנה עמוקה של המערכת שלכם, ומסתיים בהמלצה כמותית מאומתת שאפשר לחתום עליה.",
+        "step1": '<div class="num">1</div><strong>הבנת מערכת הלקוח</strong><span>לומד את התהליך שלכם מבפנים: אנשים, משאבים, אילוצים — ואת החלטת הניהול שעל הפרק.</span>',
+        "step2": '<div class="num">2</div><strong>נתונים</strong><span>ביקושים, זמני שירות, קיבולת, אילוצים ושונות — מהמערכת האמיתית שלכם.</span>',
+        "step3": '<div class="num">3</div><strong>סימולציה של התהליך האמיתי</strong><span>מודל ממוחשב בפייתון שמתנהג כמו המערכת שלכם — ומכויל מול הנתונים בפועל.</span>',
+        "step4": '<div class="num">4</div><strong>תרחישים</strong><span>השוואת חלופות, עומסים, קיצון ורגישות — מאות הרצות במקום ניסוי במציאות.</span>',
+        "step5": '<div class="num">5</div><strong>החלטה</strong><span>המלצה כמותית מאומתת: כמה זה עולה, כמה זה מחזיר, מה הסיכון — ואיפה נקודת העבודה המיטבית.</span>',
+
+        "strip": 'רוב חברות הייעוץ ממליצות על מצב עתידי. <span>אנחנו מאמתים אותו לפני שהלקוח משקיע.</span>',
+
+        "proof-kicker": "הוכחה מהשטח",
+        "proof-h2": "AMR-Sim: סימולציה של רשת קמעונאית",
+        "proof-p1": "סימולטור סטוכסטי המדמה תפקוד רשת קמעונאית שלמה ויורדת לפרטי פרטים של רכישה בודדת — כולל לקוחות, עומסים, עלויות הפעלה, הכנסות ותרחישים מרובים.",
+        "proof-p2": "הסימולציה ענתה על השאלה שבאמת מעניינת את ההנהלה: <b>האם, איפה ובאילו תנאים ההשקעה בטכנולוגיה מחזירה את עצמה</b> — לפני פריסה יקרה בשטח.",
+        "fact1": '<span class="m">🧪</span><div><b>מודל של תהליך אמיתי</b><span>מערכת קמעונאית חיה: לקוחות, שירות, עומסים ועלויות — לא תרגיל תיאורטי.</span></div>',
+        "fact2": '<span class="m">🎲</span><div><b>Monte-Carlo מלא</b><span>מאות הרצות אקראיות, ניתוח רגישות ותרחישי קיצון — תוצאות שאפשר לסמוך עליהן.</span></div>',
+        "fact3": '<span class="m">💵</span><div><b>תשובה במונחי כסף</b><span>רווח, החזר השקעה ותנאי הכדאיות — בשפה שהנהלה מקבלת בה החלטות.</span></div>',
+
+        "cases-kicker": "איפה זה רלוונטי",
+        "cases-h2": "אותה שיטה — בתעשיות שונות לגמרי",
+        "cases-lead": "אם יש לכם תור, משאב מוגבל או אי־ודאות — יש כאן כסף למצוא גם אצלכם.",
+        "case1": '<span class="tag">בריאות</span><h4>מיון וחדרי ניתוח</h4><p>קיצור זמני המתנה ואיתור צוואר הבקבוק — רופא, דימות, מיטות או שחרור.</p>',
+        "case2": '<span class="tag">לוגיסטיקה</span><h4>מחסנים ואיסוף</h4><p>תצורת עמדות איסוף, אריזה ושילוח שמעלה קיבולת בלי לשבור תקציב.</p>',
+        "case3": '<span class="tag">מלאי</span><h4>מלאי מול חוסרים</h4><p>Monte Carlo למציאת סף חידוש ומלאי מיטבי — פחות עודף, פחות אובדן מכירות.</p>',
+        "case4": '<span class="tag">קמעונאות</span><h4>קופות ותורים</h4><p>כמה קופות ועובדים לפי שעה ויום — איזון עלות מול חוויית לקוח.</p>',
+        "case5": '<span class="tag">תחבורה</span><h4>נמלים, אוניות ורכבות</h4><p>איך עיכוב מקומי מתגלגל לרשת שלמה, ומה באמת מונע איחורים.</p>',
+        "case6": '<span class="tag">שירות</span><h4>מוקד ארצי ו־SLA (הסכם רמת שירות)</h4><p>איזון עלות מול רמת שירות עם שיבוץ כוח אדם וניתוב לפי מיומנות.</p>',
+
+        "contact-kicker": "הצעד הבא",
+        "contact-h2": "בחרו סוגיה אחת — ואראה לכם את הכסף",
+        "contact-p": "שיחת היכרות קצרה, בחירת בעיה תפעולית אחת, היכרות עם המערכת שלכם ובניית מודל ראשוני. בסוף התהליך תקבלו חלופות, מדדים והמלצה כמותית ברורה — כמה זה עולה, וכמה זה מחזיר.",
+        "lbl-email": "אימייל",
+        "lbl-phone": "טלפון · וואטסאפ",
+        "contact-cta": "לתיאום שיחה עכשיו →",
+
+        "foot": "ד״ר גלב קרמי · אימות החלטות — אימות החלטות תפעוליות בעזרת סימולציה של תהליכים אמיתיים · דוקטור להנדסת מכונות, הטכניון"
+      }
+    };
+
+    function setLang(lang) {
+      const dict = I18N[lang] || I18N.en;
+      document.documentElement.lang = lang;
+      document.documentElement.dir = lang === "he" ? "rtl" : "ltr";
+      document.title = dict._title;
+      document.querySelector('meta[name="description"]').setAttribute("content", dict._desc);
+      document.querySelectorAll("[data-i18n]").forEach(el => {
+        const key = el.getAttribute("data-i18n");
+        if (dict[key] !== undefined) el.innerHTML = dict[key];
+      });
+      document.getElementById("langToggleLabel").textContent = dict._toggle;
+      try { localStorage.setItem("orx-lang", lang); } catch (e) {}
+    }
+
+    // Language priority: URL ?lang=he|en > saved preference > default (en)
+    const urlLang = new URLSearchParams(location.search).get("lang");
+    let currentLang = "en";
+    if (urlLang && I18N[urlLang]) {
+      currentLang = urlLang;
+    } else {
+      try { currentLang = localStorage.getItem("orx-lang") || "en"; } catch (e) {}
+    }
+    if (!I18N[currentLang]) currentLang = "en";
+    setLang(currentLang);
+
+    function syncUrl(lang) {
+      try {
+        const url = new URL(location.href);
+        url.searchParams.set("lang", lang);
+        history.replaceState(null, "", url);
+      } catch (e) {}
+    }
+    if (urlLang) syncUrl(currentLang);
+
+    document.getElementById("langToggle").addEventListener("click", () => {
+      currentLang = currentLang === "en" ? "he" : "en";
+      setLang(currentLang);
+      syncUrl(currentLang);
+    });
+
+    /* ---------- scroll reveal ---------- */
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
+    }, { threshold: 0.14 });
+    document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+
+    const benefits = document.querySelectorAll('.benefit');
+    const bio = new IntersectionObserver((entries) => {
+      entries.forEach(e => {
+        if (e.isIntersecting) {
+          const i = Array.from(benefits).indexOf(e.target);
+          setTimeout(() => e.target.classList.add('in'), i * 70);
+          bio.unobserve(e.target);
+        }
+      });
+    }, { threshold: 0.1 });
+    benefits.forEach(el => bio.observe(el));
+  </script>
+</body>
+</html>
